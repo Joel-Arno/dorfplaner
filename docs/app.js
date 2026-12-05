@@ -28,15 +28,14 @@ function dorf(){
   const stufe=id=>Math.max(0,...x.buildings.filter(b=>b.data===id).map(b=>num(b.lvl)));
   const grenze={th:stufe(1000001),lab:stufe(1000007),hh:stufe(1000071),ph:stufe(1000068),schmiede:stufe(1000070)};
   const darf=r=>Object.entries(r||{}).every(([k,v])=>grenze[k]>=v);
-  const d={zeit:num(x.timestamp),grenze,ups:[],lauf:[],helden:[],ausr:[],unbekannt:[],ohnePreis:0,bisMax:{},bisMaxOffen:{},cap:{gold:0,elixier:0,dunkel:0}};
+  const d={zeit:num(x.timestamp),grenze,ups:[],lauf:[],helden:[],unbekannt:[],ohnePreis:0,bisMax:{},bisMaxOffen:{},cap:{gold:0,elixier:0,dunkel:0}};
   const RES={'Gold':'gold','Elixir':'elixier','Dark Elixir':'dunkel','Gold or Elixir':'mauer'};
   const CAP={1000005:'gold',1000003:'elixier',1000024:'dunkel'};
   const TYP={geb:'Bauarbeiter',falle:'Bauarbeiter',truppe:'Labor',zauber:'Labor',maschine:'Labor',held:'Held',tier:'Tierhaus'};
-  for(const teil of TEILE)for(const e of x[teil]||[]){
+  for(const teil of TEILE)for(const e of teil==='equipment'?[]:x[teil]||[]){
     const id=num(e.data),lvl=num(e.lvl),n=num(e.cnt)||1,rest=num(e.timer),g=SPIEL.g[id];
     if(!g){d.unbekannt.push(id);if(rest)d.lauf.push({name:`Unbekannt (ID ${id})`,ers:'hammer',typ:'',lvl,rest,dauer:0});continue}
-    if(g.k==='ausr'){d.ausr.push({id,g,lvl});continue}
-    const basis={name:g.n,bild:g.b,ers:id===1000010?'mauer':ERSATZ[g.k],typ:TYP[g.k],lvl};
+    const basis={id,name:g.n,bild:g.b,ers:id===1000010?'mauer':ERSATZ[g.k],typ:TYP[g.k],lvl};
     if(CAP[id])d.cap[CAP[id]]+=(g.l[lvl]?.[4]||0)*n;
     const stufen=Object.keys(g.l||{}).map(Number).filter(L=>L>lvl&&darf(g.l[L][3])).sort((a,b)=>a-b);
     if(g.k==='held')d.helden.push({...basis,max:Math.max(lvl,...stufen)});
@@ -51,7 +50,7 @@ function dorf(){
 
 // ---------- Bauplan ----------
 function upRow(u){
-  return `<div class="row item">${ic(u.bild,u.ers)}<div><div class="top"><b>${u.name}${u.n>1?` ×${u.n}`:''}</b></div><div class="meta">${u.typ} · Level ${u.lvl} → ${u.lvl+1}${u.dauer?' · '+dauer(u.dauer):''}</div><div class="meta"><b>${u.kosten===null?'Kosten noch unbekannt':kurz(u.kosten)+(u.n>1?' je Stück':'')}</b></div></div></div>`;
+  return `<div class="row item tipp" data-item="${u.id}" data-lvl="${u.lvl}" role="button" tabindex="0">${ic(u.bild,u.ers)}<div><div class="top"><b>${u.name}${u.n>1?` ×${u.n}`:''}</b></div><div class="meta">${u.typ} · Level ${u.lvl} → ${u.lvl+1}${u.dauer?' · '+dauer(u.dauer):''}</div><div class="meta"><b>${u.kosten===null?'Kosten noch unbekannt':kurz(u.kosten)+(u.n>1?' je Stück':'')}</b></div></div></div>`;
 }
 function bau(d){
   const jetzt=Date.now()/1000;
@@ -61,18 +60,18 @@ function bau(d){
     return sec(name,`${u.reduce((a,x)=>a+x.n,0)} Upgrades`,`<div class="sum">${icR(k)}<div><b>${kurz(s)}</b><div class="meta">nächste Stufe von allem${fehlt?` (ohne ${fehlt} mit unbekanntem Preis)`:''}<br>bis Max ${d.bisMaxOffen[k]?`mindestens ${kurz(d.bisMax[k]||0)} · ${f(d.bisMaxOffen[k])} Stufen ohne Preis`:kurz(d.bisMax[k]||0)}</div></div></div>`+klappe(k,u.map(upRow),3));
   }).join('');
   const lauf=[...d.lauf].sort((a,b)=>a.rest-b.rest).map(r=>{const rest=Math.max(0,d.zeit+r.rest-jetzt);
-    return `<div class="row item">${ic(r.bild,r.ers)}<div><div class="top"><b>${r.name}</b><span class="pill ${rest?'':'gelb'}">${rest?dauer(rest):'fertig'}</span></div><div class="meta">${r.typ} · ${r.lvl?`Level ${r.lvl} → ${r.lvl+1}`:'Neubau'} · ${rest?'fertig':'seit'} ${datum((d.zeit+r.rest)*1000)}${rest?'':' · neuen Export einfügen'}</div>${r.dauer?`<div class="bar"><i class="gr" style="width:${(1-rest/r.dauer)*100}%"></i></div>`:''}</div></div>`});
+    return `<div class="row item ${r.id?'tipp':''}" ${r.id?`data-item="${r.id}" data-lvl="${r.lvl}" data-rest="${r.rest}" role="button" tabindex="0"`:''}>${ic(r.bild,r.ers)}<div><div class="top"><b>${r.name}</b><span class="pill ${rest?'':'gelb'}">${rest?dauer(rest):'fertig'}</span></div><div class="meta">${r.typ} · ${r.lvl?`Level ${r.lvl} → ${r.lvl+1}`:'Neubau'} · ${rest?'fertig':'seit'} ${datum((d.zeit+r.rest)*1000)}${rest?'':' · neuen Export einfügen'}</div>${r.dauer?`<div class="bar"><i class="gr" style="width:${(1-rest/r.dauer)*100}%"></i></div>`:''}</div></div>`});
   return sec('Läuft gerade',`${lauf.length}`,lauf.length?klappe('lauf',lauf,4):'<div class="meta">Im Export läuft nichts.</div>','wide')+gr
-  +sec('Helden','',d.helden.map(h=>`<div class="row item">${ic(h.bild,h.ers)}<div><div class="top"><b>${h.name}</b><span>${h.lvl} / ${h.max}</span></div><div class="bar"><i style="width:${h.lvl/h.max*100}%"></i></div></div></div>`).join(''))
-  +sec('Datenlücken','',`<div class="text">Rathaus 19 ist neu. ${d.ohnePreis?`Für ${d.ohnePreis} Upgrade-Stufen kenne ich den Preis noch nicht; sie fehlen in den Summen.`:''} Manche neue Stufen können ganz fehlen, zum Beispiel beim Großen Wächter, bei Tieren und Zaubern.${d.unbekannt.length?` Nicht erkannt: ID ${[...new Set(d.unbekannt)].join(', ')}.`:''}</div>`);
+  +sec('Helden','',d.helden.map(h=>`<div class="row item tipp" data-item="${h.id}" data-lvl="${h.lvl}" role="button" tabindex="0">${ic(h.bild,h.ers)}<div><div class="top"><b>${h.name}</b><span>${h.lvl} / ${h.max}</span></div><div class="bar"><i style="width:${h.lvl/h.max*100}%"></i></div></div></div>`).join(''))
+  +sec('Datenstand','17. Nov. 2026',`<div class="text">Preise, Zeiten und Level stammen aus den Spieldaten kurz nach dem Rathaus-19-Update (Sammlung ClashKingAssets). Spätere Änderungen am Spiel sind nicht enthalten.${d.ohnePreis?` Bei ${d.ohnePreis} Stufen fehlt der Preis.`:''}${d.unbekannt.length?` Nicht erkannt: ID ${[...new Set(d.unbekannt)].join(', ')}.`:''}</div>`);
 }
 
 // ---------- Events ----------
 const EV=[['Weihnachtsbaum (Clashmas)','2026-12-01','2027-01-01'],['Clankriegsliga','2026-12-01','2026-12-11'],['Gold Pass: Winter Hunt','2026-12-01','2027-01-01'],['Truppen-Event: Frost-Yeti','2026-12-04','2026-12-05'],['Craft-Event + Blizzard-Axt','2026-12-09','2026-12-23'],['Frost-Zeitalter-Kosmetik ab','2026-12-15'],['Clanspiele','2026-12-22','2026-12-28'],['Helden-Jagd (Challenge)','2026-12-23','2027-01-01'],['Truppen-Event: Mega C.O.O.K.I.E','2026-12-28','2026-12-29']];
 function events(){
   const t=new Date();t.setHours(0,0,0,0);
-  const rows=EV.map(([n,a,b])=>{const A=new Date(a+'T00:00'),B=new Date((b||a)+'T00:00'),d=Math.round((A-t)/864e5),live=t>=A&&t<=B;return `<div class="row"><div class="top"><b>${n}</b><span class="pill ${live?'':'no'}">${live?'läuft':t>B?'vorbei':d===1?'morgen':`in ${d} Tagen`}</span></div><div class="meta">${datum(+A)}${b?' – '+datum(+B):''}</div></div>`}).join('');
-  return sec('Dezember 2026','Stand 5. Dez.',rows+'<div class="note">Quelle: <a href="https://supercell.com/en/games/clashofclans/blog/news/the-winter-hunt-has-begun/">Supercell, „The Winter Hunt Has Begun“</a>. Raid-Wochenenden stehen dort nicht. Der Kalender aktualisiert sich nicht von selbst.</div>')
+  const rows=EV.map(([n,a,b],i)=>{const A=new Date(a+'T00:00'),B=new Date((b||a)+'T00:00'),d=Math.round((A-t)/864e5),live=t>=A&&t<=B;return `<div class="row tipp" data-ev="${i}" role="button" tabindex="0"><div class="top"><b>${n}</b><span class="pill ${live?'':'no'}">${live?'läuft':t>B?'vorbei':d===1?'morgen':`in ${d} Tagen`}</span></div><div class="meta">${datum(+A)}${b?' – '+datum(+B):''}</div></div>`}).join('');
+  return sec('Dezember 2026','Stand 5. Dez.',rows+'<div class="note">Quelle: <a href="https://supercell.com/en/games/clashofclans/blog/news/the-winter-hunt-has-begun/">Supercell, „The Winter Hunt Has Begun“</a>. Raid-Wochenenden stehen dort nicht. Der Kalender aktualisiert sich nicht von selbst. Tippe auf ein Event für mehr.</div>')
   +sec('Neu mit Rathaus 19','seit 16. Nov.','<div class="text">Stachelturm, Feuerwerkerin-Turm, Beschützerschrein, Squad-Kaserne mit Squads, Heroischer Zauber, Mauern bis Level 20 und legendäre Ausrüstung.</div><div class="note">Quelle: <a href="https://supercell.com/en/games/clashofclans/blog/release-notes/the-clash-of-titans-update-is-rolling-out/">Supercell Release Notes</a></div>');
 }
 

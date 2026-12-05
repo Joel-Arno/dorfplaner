@@ -6,10 +6,11 @@ This material is unofficial and is not endorsed by Supercell. For more informati
 https://supercell.com/fan-content-policy. Spielbilder © Supercell.
 
 Spieldaten und Bildquelle: https://github.com/chiefpansancolt/clash-of-clans-data (MIT),
-Ergänzungen für Rathaus 19: clashclock.com (siehe `werkzeug/th19.json`).
+Preise, Zeiten, Level und deutsche Namen (Stand 17.11.2026): https://github.com/ClashKingInc/ClashKingAssets (GPL-3.0).
 
 ## Pflege
 - Lokal testen: `node lokal.mjs`, dann http://localhost:8787.
-- Spieldaten neu bauen: `python3 -I werkzeug/build.py <Pfad zu clash-of-clans-data/data>`
+- Spieldaten neu bauen: `python3 -I werkzeug/build.py <ClashKingAssets-Ordner> <clash-of-clans-data/data>`
 - Events: Liste `EV` in `docs/app.js`.
 - Einrichtung: `ANLEITUNG.md`
+- Detail-Fenster: Texte in `werkzeug/texte.json`, Event-Texte in `docs/detail.js`.
