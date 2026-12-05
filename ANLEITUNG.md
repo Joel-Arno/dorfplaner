@@ -1,15 +1,9 @@
-# Dorfplaner online stellen (GitHub)
+# Dorfplaner einrichten
 
-## Was Claude übernimmt
-- Das öffentliche Repo `dorfplaner` (nur die App) und das private Repo `dorfplaner-daten` anlegen.
-- Hochladen und GitHub Pages einschalten, erst nach deinem Ja.
+App: https://joel-arno.github.io/dorfplaner/
+Dein Stand liegt im privaten Repo `dorfplaner-daten`.
 
-## Was du selbst machst
-
-### 1. Anmeldung bestätigen
-Claude startet die Anmeldung, du bestätigst sie im Browser mit dem angezeigten Code.
-
-### 2. Zugangsschlüssel (Token) für den Sync erstellen
+### 1. Zugangsschlüssel (Token) für den Sync erstellen
 **Den Token nie in den Chat kopieren.** Er gehört nur in die App auf deinen Geräten.
 
 1. Auf github.com: Profilbild oben rechts → **Settings** → links ganz unten **Developer settings**
@@ -20,8 +14,8 @@ Claude startet die Anmeldung, du bestätigst sie im Browser mit dem angezeigten 
 6. **Permissions → Repository permissions → Contents:** Zugriff **Read and write**
 7. **Generate token** und den Token kopieren (er wird nur einmal angezeigt)
 
-### 3. Geräte einrichten
-1. **Handy:** Adresse in Safari öffnen → Teilen → *Zum Home-Bildschirm*. **In der abgelegten App**
+### 2. Geräte einrichten
+1. **Handy:** https://joel-arno.github.io/dorfplaner/ in Safari öffnen → Teilen → *Zum Home-Bildschirm*. **In der abgelegten App**
    den Dorf-Export einfügen und unter *Mehr* GitHub-Name, `dorfplaner-daten` und Token eingeben.
 2. **iPad:** genauso. Den Token bekommst du z. B. über die gemeinsame Zwischenablage oder einen Passwort-Manager.
 
