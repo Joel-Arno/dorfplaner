@@ -63,7 +63,7 @@ function bau(d){
     return `<div class="row item ${r.id?'tipp':''}" ${r.id?`data-item="${r.id}" data-lvl="${r.lvl}" data-rest="${r.rest}" role="button" tabindex="0"`:''}>${ic(r.bild,r.ers)}<div><div class="top"><b>${r.name}</b><span class="pill ${rest?'':'gelb'}">${rest?dauer(rest):'fertig'}</span></div><div class="meta">${r.typ} · ${r.lvl?`Level ${r.lvl} → ${r.lvl+1}`:'Neubau'} · ${rest?'fertig':'seit'} ${datum((d.zeit+r.rest)*1000)}${rest?'':' · neuen Export einfügen'}</div>${r.dauer?`<div class="bar"><i class="gr" style="width:${(1-rest/r.dauer)*100}%"></i></div>`:''}</div></div>`});
   return sec('Läuft gerade',`${lauf.length}`,lauf.length?klappe('lauf',lauf,4):'<div class="meta">Im Export läuft nichts.</div>','wide')+gr
   +sec('Helden','',d.helden.map(h=>`<div class="row item tipp" data-item="${h.id}" data-lvl="${h.lvl}" role="button" tabindex="0">${ic(h.bild,h.ers)}<div><div class="top"><b>${h.name}</b><span>${h.lvl} / ${h.max}</span></div><div class="bar"><i style="width:${h.lvl/h.max*100}%"></i></div></div></div>`).join(''))
-  +sec('Datenstand','17. Nov. 2026',`<div class="text">Preise, Zeiten und Level stammen aus den Spieldaten kurz nach dem Rathaus-19-Update (Sammlung ClashKingAssets). Spätere Änderungen am Spiel sind nicht enthalten.${d.ohnePreis?` Bei ${d.ohnePreis} Stufen fehlt der Preis.`:''}${d.unbekannt.length?` Nicht erkannt: ID ${[...new Set(d.unbekannt)].join(', ')}.`:''}</div>`);
+  +sec('Datenstand',datum(Date.parse(datenInfo.stand),true),`<div class="text">Preise, Zeiten und Level stammen aus der Sammlung ClashKingAssets. Die App sucht beim Öffnen selbst nach neueren Daten, höchstens einmal am Tag.${datenInfo.geprueft?` Zuletzt geprüft: ${new Date(datenInfo.geprueft).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} Uhr.`:''}${d.ohnePreis?` Bei ${d.ohnePreis} Stufen fehlt der Preis.`:''}${d.unbekannt.length?` Nicht erkannt: ID ${[...new Set(d.unbekannt)].join(', ')}.`:''}</div><button class="knopf grau" id="pruefen" ${datenInfo.laeuft?'disabled':''}>Jetzt prüfen</button>${datenInfo.meldung?`<div class="meta">${datenInfo.meldung}</div>`:''}`);
 }
 
 // ---------- Events ----------
@@ -95,10 +95,13 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.t){tab=ds.t;meldung='';scrollTo(0,0)}
   else if(b.id==='einlesen'){try{setze('export',liesExport($('exporttext').value));meldung='';tab='bau';scrollTo(0,0)}catch(err){meldung=err.message}}
+  else if(b.id==='pruefen'){pruefeDaten(true);return}
   else if(b.id==='loeschen'){if(!confirm('Gespeichertes Dorf von diesem Gerät löschen?'))return;loesche()}
   else return;
   zeichne();
 });
 document.addEventListener('toggle',e=>{const i=e.target.dataset?.id;if(i)e.target.open?offen.add(i):offen.delete(i)},true);
 setInterval(()=>{if(tab==='bau'&&dorf())zeichne()},60000); // Restzeiten auffrischen
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pruefeDaten()});
 zeichne();
+pruefeDaten();

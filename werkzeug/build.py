@@ -1,5 +1,7 @@
 """Erzeugt docs/spiel.js und docs/details.js (reine Spieldaten, nichts Persönliches).
 Aufruf: python3 -I werkzeug/build.py <ClashKingAssets-Ordner mit static_data.json und DE.json> [clash-of-clans-data/data]
+Im ersten Ordner muss auch stand.json liegen: {"sha": Commit, "stand": Commit-Datum} von assets/static_data.json.
+Die Umwandlung gibt es zweimal: hier und in docs/nachladen.js (Änderungen an beiden Stellen).
 Der zweite Ordner ist optional und liefert Zusatzwerte (z. B. Fassungsvermögen), die in der ersten Quelle fehlen."""
 import json,glob,os,sys
 HIER=os.path.dirname(os.path.abspath(sys.argv[0]));DOCS=os.path.join(HIER,'..','docs')
@@ -52,5 +54,6 @@ for kat,k in KAT.items():
         if bild(f'gross/d{i}'): d['g']=1
         W[i]=d
 js=lambda n,o:open(os.path.join(DOCS,n),'w').write(f'const {n.split(".")[0].upper()}='+json.dumps(o,ensure_ascii=False,separators=(',',':'))+';')
-js('spiel.js',dict(g=G));js('details.js',W)
+S=json.load(open(os.path.join(neu,'stand.json')))  # {"sha":..., "stand":...} des Datenstands
+js('spiel.js',dict(sha=S['sha'],stand=S['stand'],g=G));js('details.js',W)
 print(len(G),'Einträge')

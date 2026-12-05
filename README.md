@@ -6,7 +6,10 @@ This material is unofficial and is not endorsed by Supercell. For more informati
 https://supercell.com/fan-content-policy. Spielbilder © Supercell.
 
 Spieldaten und Bildquelle: https://github.com/chiefpansancolt/clash-of-clans-data (MIT),
-Preise, Zeiten, Level und deutsche Namen (Stand 17.11.2026): https://github.com/ClashKingInc/ClashKingAssets (GPL-3.0).
+Preise, Zeiten, Level und deutsche Namen (eingebaut: Stand 17.11.2026): https://github.com/ClashKingInc/ClashKingAssets (GPL-3.0).
+
+Die App prüft beim Öffnen höchstens einmal am Tag, ob es dort neuere Daten gibt, und lädt sie dann direkt von GitHub
+(`docs/nachladen.js`). Klappt das nicht, bleiben die eingebauten Daten. Bilder, Beschreibungen und Events kommen nicht automatisch.
 
 ## Pflege
 - Lokal testen: `node lokal.mjs`, dann http://localhost:8787.
